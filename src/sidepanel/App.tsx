@@ -230,7 +230,7 @@ export default function App() {
       {/* Credit: part of the global layout, at the bottom of every screen. */}
       <footer className='credit'>
         Made by{' '}
-        <a href='https://joedev.vakaks.com/' target='_blank' rel='noopener noreferrer' title='Joe Watson DEV'>
+        <a href='https://joedev.vakaks.com/' target='_blank' rel='noopener noreferrer' title='VAKAKS Dev Team'>
           VAKAKS
         </a>
       </footer>

@@ -1,0 +1,21 @@
+{
+  "name": "vakskit",
+  "displayName": "VaksKit",
+  "version": "0.1.0",
+  "description": "Free, token-efficient web data extraction, section-level Markdown reading, and on-page SEO + AI-readiness auditing powered by the local VaksKit MCP server.",
+  "logo": "assets/logo.png",
+  "author": {
+    "name": "VAKAKS Dev Team",
+    "url": "https://joedev.vakaks.com"
+  },
+  "homepage": "https://github.com/joe-watson-dev/vakskit",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joe-watson-dev/vakskit.git"
+  },
+  "suggestedPrompts": [
+    "Audit the SEO and AI-readiness (llms.txt, JSON-LD, meta tags) of https://example.com",
+    "Outline https://docs.example.com and extract only the installation section in Markdown",
+    "Extract all structured Open Graph, JSON-LD, and external links from https://example.com"
+  ]
+}

@@ -1,11 +1,12 @@
 {
   "name": "vakskit",
   "description": "Chrome extension to understand any web page: SEO export (JSON, TypeScript, HTML), page to Markdown, fonts and type scale, Markdown to HTML.",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "author": {
-    "name": "Joe Watson SBF",
+    "name": "VAKAKS Dev Team",
     "email": "watsonjoe40@gmail.com",
     "url": "https://joedev.vakaks.com"
   },
@@ -24,6 +25,9 @@
     "dev": "vite build --watch --mode development",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
     "build": "pnpm typecheck && vite build",
+    "mcp:install": "pnpm --dir mcp install",
+    "mcp:build": "pnpm --dir mcp build",
+    "plugin:install": "node scripts/install-plugin.mjs",
     "icons": "node scripts/make-icons.mjs",
     "zip": "pnpm build && cd dist && zip -qr ../vakskit.zip .",
     "lint": "eslint . --max-warnings 0"

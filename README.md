@@ -7,13 +7,15 @@
 **Understand any web page: SEO, content and fonts, from Chrome's side panel.**
 
 [![Chrome MV3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
-[![Version](https://img.shields.io/badge/version-0.1.0-6a4cf5)](public/manifest.json)
+[![Version](https://img.shields.io/badge/version-0.1.1-6a4cf5)](public/manifest.json)
+[![MCP Server](https://img.shields.io/badge/MCP-Free%20Local%20Server-10b981)](docs/MCP.md)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vitejs.dev)
 [![pnpm](https://img.shields.io/badge/pnpm-required-F69220?logo=pnpm&logoColor=white)](https://pnpm.io)
 
-[Features](#features) · [Getting started](#getting-started) · [How it works](#how-it-works) · [Project structure](#project-structure) · [Contributing](#contributing)
+[Features](#features) · [Free MCP Server & AI Plugin](#mcp-server) · [Getting started](#getting-started) · [How it works](#how-it-works) · [Project structure](#project-structure) · [Contributing](#contributing)
 
 </div>
 
@@ -37,6 +39,27 @@ VaksKit lives in Chrome's side panel, reads the page you're on, and gives you re
 | 🌐 **Markdown → HTML** | Paste Markdown, preview it, copy the HTML or download a standalone `.html` file |
 
 Also: light, dark and system themes; auto-analyze when you change tabs; and a scan overlay on the page while it's being read.
+
+<a id="mcp-server"></a>
+
+## 🔌 Free MCP Server & AI Agent Plugin
+
+VaksKit also ships a **100% free, local MCP server** (`mcp/`) and an **Antigravity plugin bundle** (`plugin/`) powered by the same core engine — so **Claude Code, Claude Desktop, Gemini CLI, Antigravity, and Cursor** can read websites and audit SEO with **80–95% fewer tokens** (no API keys, no headless browser required).
+
+- **`vakskit_page_outline`** (~150–300 tokens): inspect headings, per-section token costs, and SEO score before reading a full page.
+- **`vakskit_fetch_markdown`**: clean Defuddle Markdown with section-level filtering, `stripImages` / `stripLinks`, and live token-savings telemetry.
+- **`vakskit_seo_audit`**: compact 0–100 audit (meta, canonical mismatch, heading skips, missing alt text, JSON-LD validity) or code exports (`json`, `typescript`, `html_tags`, `markdown`).
+- **`vakskit_site_files`**: checks `/llms.txt`, `/llms-full.txt`, `/robots.txt`, and `/sitemap.xml`.
+- **`vakskit_extract_structured`**: extracts *only* the requested slices (`meta`, `openGraph`, `twitter`, `jsonLd`, `headings`, `links`, `images`, `hreflang`, `icons`).
+
+**Quick install from this repo:**
+
+```bash
+pnpm mcp:install && pnpm mcp:build
+pnpm plugin:install   # installs the Antigravity plugin (MCP + skills + rules)
+```
+
+For full setup instructions for **Claude Code, Claude Desktop, Gemini CLI, Cursor, and Antigravity** (including `npx -y vakskit-mcp`), see **[docs/MCP.md](docs/MCP.md)**.
 
 <a id="getting-started"></a>
 
@@ -75,6 +98,9 @@ To debug, right-click inside the side panel → **Inspect** (panel UI). For the 
 | `pnpm typecheck` | Type-check only (TypeScript 7 `tsc`) |
 | `pnpm dev` | Rebuild `dist/` on every file change |
 | `pnpm lint` | ESLint (no warnings allowed) |
+| `pnpm mcp:install` | Install dependencies for the local VaksKit MCP server (`mcp/`) |
+| `pnpm mcp:build` | Type-check and bundle the MCP server into `mcp/dist/index.js` |
+| `pnpm plugin:install` | Install the VaksKit Antigravity plugin into `~/.gemini/config/plugins/vakskit` |
 | `pnpm zip` | Build and pack `vakskit.zip` for the Chrome Web Store |
 | `pnpm icons` | Regenerate `public/icons/*.png` from `scripts/make-icons.mjs` |
 
@@ -137,16 +163,21 @@ src/
     extract.ts         runs in the page: SEO + cleaned HTML
     fonts-extract.ts   runs in the page: fonts per role
     overlay.ts         runs in the page: scan animation
-    markdown.ts        page → Markdown, Markdown → HTML, preview documents
+    markdown.ts        browser Markdown preview + re-exports from markdown-core
+    markdown-core.ts   shared Node+Browser Markdown builder, section reader, token telemetry
+    site-files.ts      shared /llms.txt, /robots.txt, /sitemap.xml fetcher
     mdsource.ts        raw Markdown highlighting (escaped)
-    exporters.ts       JSON / TS / HTML / report output
+    exporters.ts       JSON / TS / HTML / report output + upgraded SEO audit
     fonts.ts           font snippets and CSS
     score.ts           SEO score
     theme.ts           theme hook
     url.ts             tracking-parameter cleanup, host names
     files.ts           copy and download helpers
     types.ts           shared types
+mcp/                   free standalone local MCP server (vakskit-mcp)
+plugin/                Antigravity plugin bundle (plugin.json, skills, rules, mcp_config.json)
 docs/
+  MCP.md               full MCP server & multi-agent setup guide
   ROADMAP.md           what's next
   ui-prototype.html    the approved UI mockup
 ```

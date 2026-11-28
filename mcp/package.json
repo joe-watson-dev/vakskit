@@ -1,0 +1,63 @@
+{
+  "name": "vakskit-mcp",
+  "version": "0.1.0",
+  "description": "Free local MCP server for token-efficient web data extraction, clean Markdown reading, and on-page SEO analysis.",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "seo",
+    "markdown",
+    "web-extraction",
+    "llms-txt",
+    "claude",
+    "gemini",
+    "antigravity",
+    "vakskit"
+  ],
+  "author": {
+    "name": "VAKAKS Dev Team",
+    "url": "https://joedev.vakaks.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joe-watson-dev/vakskit.git",
+    "directory": "mcp"
+  },
+  "homepage": "https://github.com/joe-watson-dev/vakskit/blob/main/docs/MCP.md",
+  "bugs": {
+    "url": "https://github.com/joe-watson-dev/vakskit/issues"
+  },
+  "type": "module",
+  "bin": {
+    "vakskit-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "pnpm typecheck && esbuild src/index.ts --bundle --platform=node --format=esm --packages=external --banner:js=\"#!/usr/bin/env node\" --outfile=dist/index.js && chmod +x dist/index.js",
+    "prepublishOnly": "pnpm build",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "defuddle": "^0.19.6",
+    "linkedom": "^0.18.12",
+    "turndown": "^7.2.5",
+    "turndown-plugin-gfm": "^1.0.2",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/turndown": "^5.0.6",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.3"
+  }
+}

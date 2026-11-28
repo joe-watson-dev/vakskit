@@ -1,4 +1,5 @@
 import type { Issue, Seo } from './types';
+import { cleanUrl } from './url';
 
 // Turn the raw SEO object into code people can paste into a project.
 
@@ -152,6 +153,17 @@ export function toHtmlTags(seo: Seo) {
   return out.join('\n') + '\n';
 }
 
+function normalizeCompareUrl(raw: string): string {
+  try {
+    const u = new URL(cleanUrl(raw));
+    u.hash = '';
+    const path = u.pathname.replace(/\/+$/, '') || '/';
+    return `${u.origin.toLowerCase()}${path}${u.search}`;
+  } catch {
+    return raw.trim();
+  }
+}
+
 /** Quick health checks. */
 export function audit(seo: Seo): Issue[] {
   const issues: Issue[] = [];
@@ -163,14 +175,32 @@ export function audit(seo: Seo): Issue[] {
   if (!dl) add('error', 'Missing meta description');
   else if (dl < 70 || dl > 160) add('warn', `Description is ${dl} characters (aim for 70–160)`);
   if (!seo.canonical) add('warn', 'No canonical URL');
+  else if (seo.url && normalizeCompareUrl(seo.canonical) !== normalizeCompareUrl(seo.url)) {
+    add('info', `Canonical URL (${seo.canonical}) differs from page URL`);
+  }
   if (seo.stats.h1Count === 0) add('error', 'No <h1> on the page');
   if (seo.stats.h1Count > 1) add('warn', `${seo.stats.h1Count} <h1> tags (one is usually best)`);
+  const skippedLevels: string[] = [];
+  for (let i = 1; i < seo.headings.length; i++) {
+    const prev = seo.headings[i - 1].level;
+    const curr = seo.headings[i].level;
+    if (curr - prev > 1) skippedLevels.push(`H${prev}→H${curr}`);
+  }
+  if (skippedLevels.length) {
+    const unique = [...new Set(skippedLevels)].slice(0, 3).join(', ');
+    add('warn', `Heading hierarchy skips level(s): ${unique}`);
+  }
   if (!seo.lang) add('warn', 'No lang attribute on <html>');
+  if (!seo.viewport) add('warn', 'Missing meta viewport tag');
   if (!Object.keys(seo.openGraph).length) add('warn', 'No Open Graph tags');
   else if (!seo.openGraph['og:image']) add('warn', 'No og:image');
   if (!Object.keys(seo.twitter).length) add('info', 'No Twitter card tags');
   if (seo.stats.imagesMissingAlt) add('warn', `${seo.stats.imagesMissingAlt} image(s) without alt text`);
   if (/noindex/i.test(seo.robots ?? '')) add('warn', 'Page is set to noindex');
-  if (!seo.jsonLd.length) add('info', 'No JSON-LD structured data');
+  const invalidJsonLd = seo.jsonLd.filter(
+    (entry) => !!entry && typeof entry === 'object' && '_invalid' in entry && (entry as { _invalid?: unknown })._invalid === true
+  ).length;
+  if (invalidJsonLd) add('error', `${invalidJsonLd} invalid JSON-LD structured data block(s)`);
+  else if (!seo.jsonLd.length) add('info', 'No JSON-LD structured data');
   return issues;
 }

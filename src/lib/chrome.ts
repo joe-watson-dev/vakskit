@@ -39,34 +39,8 @@ export async function analyzeTab(tabId: number, mainOnly: boolean): Promise<Page
   return page;
 }
 
-export type SiteFile = { name: string; url: string; found: boolean; status: number; content: string };
-
-/** Fetch well-known files at the site root: llms.txt, llms-full.txt, robots.txt, sitemap.xml. */
-export async function fetchSiteFiles(pageUrl: string): Promise<SiteFile[]> {
-  let origin: string;
-  try {
-    origin = new URL(pageUrl).origin;
-  } catch {
-    return [];
-  }
-  if (!origin.startsWith('http')) return [];
-  const names = ['llms.txt', 'llms-full.txt', 'robots.txt', 'sitemap.xml'];
-  return Promise.all(
-    names.map(async (name) => {
-      const url = `${origin}/${name}`;
-      try {
-        const r = await fetch(url, { credentials: 'omit', redirect: 'follow' });
-        const type = r.headers.get('content-type') || '';
-        // Many sites answer every path with their HTML app shell; that's not a real file.
-        const isHtml = type.includes('text/html');
-        const content = r.ok && !isHtml ? await r.text() : '';
-        return { name, url, status: r.status, found: r.ok && !isHtml && content.trim().length > 0, content };
-      } catch {
-        return { name, url, status: 0, found: false, content: '' };
-      }
-    })
-  );
-}
+export { fetchSiteFiles } from './site-files';
+export type { SiteFile } from './site-files';
 
 /** Visual only: sweep a scan line over the page while it is read. Never blocks or fails analysis. */
 export function showScan(tabId: number) {
