@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'mcp/dist', 'mcp/node_modules'] },
+  { ignores: ['dist', 'mcp/dist', 'mcp/node_modules', 'site/.astro', 'site/dist', 'site/node_modules'] },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended, reactHooks.configs.flat.recommended],

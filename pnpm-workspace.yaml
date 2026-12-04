@@ -2,3 +2,5 @@ allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:
   - turndown@7.2.5
+overrides:
+  cross-spawn: '>=7.1.0'
