@@ -1,0 +1,24 @@
+# VaksKit
+
+> VaksKit is a 100% local Chrome side-panel extension and free local MCP server (`vakskit-mcp`) for SEO audits, multi-format code exports, clean Page-to-Markdown conversion (80–95% LLM token savings), AI crawler file detection, and rendered font inspection.
+
+## Products
+- [Home](https://kits.vakaks.com/): Overview of VaksKit Chrome Extension & `vakskit-mcp` (390+ npm downloads)
+- [Chrome Web Store](https://chromewebstore.google.com/detail/fphobjongiomlfgjljeimgkfggnpdald): One-click install for the VaksKit Chrome side-panel extension
+- [npm Package (`vakskit-mcp`)](https://www.npmjs.com/package/vakskit-mcp): Free local MCP server on npm (`npx -y vakskit-mcp`)
+- [Features](https://kits.vakaks.com/features): Full directory of capabilities
+- [Versions & Story](https://kits.vakaks.com/releases): Complete release history and roadmap
+- [Privacy Policy](https://kits.vakaks.com/privacy): Zero data collection, 100% local execution
+
+## Feature Guides
+- [Free Local MCP Server](https://kits.vakaks.com/features/mcp-server): `npx -y vakskit-mcp` for Claude, Gemini, Cursor, and Antigravity
+- [SEO Report & Code Exports](https://kits.vakaks.com/features/seo-audit-export): 0–100 score + JSON, TypeScript, HTML, and Markdown exports
+- [Clean Page to Markdown](https://kits.vakaks.com/features/page-to-markdown): Defuddle + Turndown GFM with token telemetry
+- [AI & Crawler Files](https://kits.vakaks.com/features/ai-crawler-files): `/llms.txt`, `/llms-full.txt`, `/robots.txt`, `/sitemap.xml`
+- [Fonts & Type Scale](https://kits.vakaks.com/features/fonts-type-scale): Rendered fonts per role and copy-ready CSS
+- [Markdown to HTML Converter](https://kits.vakaks.com/features/markdown-to-html): Sandboxed preview and standalone HTML download
+
+## Releases
+- [v0.1.1 (Latest)](https://kits.vakaks.com/releases/v0-1-1): Free local MCP server (`vakskit-mcp`), Antigravity plugin, upgraded SEO checks
+- [v0.1.0](https://kits.vakaks.com/releases/v0-1-0): Initial Chrome side-panel toolkit release
+- [v0.2.0 (Up Next)](https://kits.vakaks.com/releases/v0-2-0): `llms.txt` generator, multi-page sitemap crawl, batch Markdown `.zip` export

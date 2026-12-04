@@ -1,0 +1,282 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const features = (await getCollection('features')).sort((a, b) => a.data.order - b.data.order);
+  return features.map((entry, idx) => ({
+    params: { id: entry.id },
+    props: {
+      entry,
+      prev: idx > 0 ? features[idx - 1] : null,
+      next: idx < features.length - 1 ? features[idx + 1] : null,
+    },
+  }));
+}
+
+const { entry, prev, next } = Astro.props;
+const { Content } = await render(entry);
+
+const productLabel =
+  entry.data.product === 'both'
+    ? 'MCP Server + Chrome Extension'
+    : entry.data.product === 'mcp'
+      ? 'Free Local MCP Server'
+      : 'Chrome Side-Panel Extension';
+
+const articleJsonLd = {
+  '@type': 'TechArticle',
+  headline: entry.data.title,
+  description: entry.data.summary,
+  url: `https://kits.vakaks.com/features/${entry.id}`,
+  author: { '@id': 'https://kits.vakaks.com/#organization' },
+  publisher: { '@id': 'https://kits.vakaks.com/#organization' },
+  mainEntityOfPage: { '@id': `https://kits.vakaks.com/features/${entry.id}#webpage` },
+};
+---
+
+<BaseLayout
+  title={`${entry.data.title} | VaksKit`}
+  description={entry.data.summary}
+  ogType="article"
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Features', url: '/features' },
+    { name: entry.data.title, url: `/features/${entry.id}` },
+  ]}
+  jsonLd={articleJsonLd}
+>
+  <article class="shell">
+    <header class="band doc-head page-banner shell-inner">
+      <nav class="crumb mono" aria-label="Breadcrumb">
+        <a href="/features">← features</a>
+        <span>/</span>
+        <span>{entry.id}</span>
+      </nav>
+      <h1>{entry.data.title}</h1>
+      <p class="section-lead">{entry.data.tagline}</p>
+    </header>
+
+    <div class="doc-grid">
+      <div class="doc-main">
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+
+      <aside class="doc-aside" aria-label="Feature specification">
+        <dl class="aside-dl">
+          <div>
+            <dt class="mono">Surface</dt>
+            <dd>{productLabel}</dd>
+          </div>
+          <div>
+            <dt class="mono">Format</dt>
+            <dd class="mono">{entry.data.badge}</dd>
+          </div>
+          <div>
+            <dt class="mono">Since</dt>
+            <dd class="mono">{entry.data.since}</dd>
+          </div>
+        </dl>
+
+        {entry.data.mcpTools && entry.data.mcpTools.length > 0 && (
+          <div class="aside-block">
+            <p class="aside-label mono">MCP tools</p>
+            <ul class="aside-tools mono">
+              {entry.data.mcpTools.map((tool) => (
+                <li><code>{tool}</code></li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div class="aside-block">
+          <p class="aside-label mono">Highlights</p>
+          <ul class="aside-list">
+            {entry.data.highlights.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <nav class="doc-pager" aria-label="Adjacent features">
+      {prev ? (
+        <a class="pager-cell" href={`/features/${prev.id}`}>
+          <span class="mono">← previous</span>
+          <strong>{prev.data.title}</strong>
+        </a>
+      ) : (
+        <div class="pager-cell" />
+      )}
+      {next && (
+        <a class="pager-cell pager-next" href={`/features/${next.id}`}>
+          <span class="mono">next →</span>
+          <strong>{next.data.title}</strong>
+        </a>
+      )}
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .doc-head {
+    padding-block: clamp(36px, 5vw, 56px) 36px;
+  }
+
+  .crumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+    margin-bottom: 18px;
+  }
+  .crumb a {
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .crumb a:hover {
+    color: var(--ink);
+  }
+
+  .doc-head h1 {
+    font-size: clamp(30px, 4.4vw, 44px);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    margin: 0 0 14px;
+  }
+
+  .doc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: start;
+  }
+
+  .doc-main {
+    padding: clamp(32px, 5vw, 52px) clamp(20px, 4vw, 48px);
+    border-right: 1px solid var(--line);
+  }
+
+  .doc-aside {
+    padding: 32px 28px;
+    position: sticky;
+    top: 58px;
+  }
+
+  .aside-dl {
+    margin: 0;
+  }
+  .aside-dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13.5px;
+  }
+  .aside-dl dt {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .aside-dl dd {
+    margin: 0;
+    color: var(--ink);
+    text-align: right;
+  }
+
+  .aside-block {
+    margin-top: 24px;
+  }
+  .aside-label {
+    margin: 0 0 10px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .aside-tools {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .aside-tools code {
+    display: block;
+    font-size: 12px;
+    padding: 5px 8px;
+    border-radius: 4px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .aside-list {
+    margin: 0;
+    padding-left: 16px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  .aside-list li {
+    margin: 6px 0;
+  }
+
+  .doc-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--line);
+  }
+  .pager-cell {
+    padding: 24px clamp(20px, 4vw, 48px);
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: background 0.14s ease;
+  }
+  .pager-cell:first-child {
+    border-right: 1px solid var(--line);
+  }
+  a.pager-cell:hover {
+    background: var(--surface);
+  }
+  .pager-next {
+    text-align: right;
+  }
+  .pager-cell span {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .pager-cell strong {
+    font-size: 15.5px;
+  }
+
+  @media (max-width: 900px) {
+    .doc-grid {
+      grid-template-columns: 1fr;
+    }
+    .doc-main {
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .doc-aside {
+      position: static;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .doc-pager {
+      grid-template-columns: 1fr;
+    }
+    .pager-cell:first-child {
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .pager-next {
+      text-align: left;
+    }
+  }
+</style>

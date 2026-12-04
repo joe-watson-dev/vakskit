@@ -1,0 +1,168 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const releases = (await getCollection('releases')).sort((a, b) => b.data.order - a.data.order);
+
+const statusLabel = (s: 'latest' | 'previous' | 'upcoming') =>
+  s === 'latest' ? 'latest' : s === 'upcoming' ? 'roadmap' : 'archived';
+
+const releasesJsonLd = {
+  '@type': 'ItemList',
+  name: 'VaksKit Version History',
+  itemListElement: releases.map((r, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: `${r.data.version}: ${r.data.title}`,
+    url: `https://kits.vakaks.com/releases/${r.id}`,
+  })),
+};
+---
+
+<BaseLayout
+  title="Versions & Release Notes | VaksKit"
+  description="Read the full version history of VaksKit and vakskit-mcp, including previous releases, improvements, and the upcoming v0.2.0 roadmap."
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Versions', url: '/releases' },
+  ]}
+  jsonLd={releasesJsonLd}
+>
+  <div class="shell">
+    <header class="band page-head page-banner shell-inner">
+      <h1 class="section-title">Versions &amp; release story</h1>
+      <p class="section-lead">
+        Permanent release notes for every version. Previous releases remain readable alongside what we are building next.
+      </p>
+    </header>
+
+    <div class="rel-list-wrap" data-reveal>
+      {releases.map((release) => (
+        <article class="rel-row">
+          <div class="rel-meta mono">
+            <strong>{release.data.version}</strong>
+            <span>{release.data.dateLabel}</span>
+            {release.data.mcpVersion && <span>{release.data.mcpVersion}</span>}
+            <span class={`st-${release.data.status}`}>{statusLabel(release.data.status)}</span>
+          </div>
+
+          <div class="rel-body">
+            <h2>
+              <a href={`/releases/${release.id}`}>{release.data.title}</a>
+            </h2>
+            <p class="rel-summary">{release.data.summary}</p>
+
+            <ul class="rel-highlights">
+              {release.data.highlights.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+
+            <a class="rel-link mono" href={`/releases/${release.id}`}>
+              Read {release.data.version} story →
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-block: clamp(44px, 6vw, 68px) 36px;
+  }
+
+  .rel-row {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 32px;
+    padding: clamp(32px, 5vw, 48px) clamp(20px, 4vw, 48px);
+    border-bottom: 1px solid var(--line);
+  }
+  .rel-row:last-child {
+    border-bottom: 0;
+  }
+
+  .rel-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .rel-meta strong {
+    font-size: 16px;
+    color: var(--ink);
+  }
+  .st-latest { color: var(--green); }
+  .st-upcoming { color: var(--accent); }
+  .st-previous { color: var(--ink-3); }
+
+  .rel-body h2 {
+    margin: 0 0 10px;
+    font-size: 22px;
+    letter-spacing: -0.025em;
+  }
+  .rel-body h2 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .rel-body h2 a:hover {
+    color: var(--accent);
+  }
+
+  .rel-summary {
+    margin: 0 0 16px;
+    font-size: 15.5px;
+    color: var(--ink-2);
+    max-width: 64ch;
+  }
+
+  .rel-highlights {
+    margin: 0 0 20px;
+    padding-left: 18px;
+    font-size: 14.5px;
+    color: var(--ink-2);
+    max-width: 64ch;
+  }
+  .rel-highlights li {
+    margin: 6px 0;
+  }
+
+  .rel-link {
+    font-size: 13px;
+    text-decoration: none;
+  }
+  .rel-link:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 780px) {
+    .rel-list-wrap {
+      padding: 20px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .rel-row {
+      grid-template-columns: 1fr;
+      gap: 14px;
+      padding: 22px 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .rel-row:last-child {
+      border-bottom: 1px solid var(--line);
+    }
+    .rel-meta {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+  }
+</style>

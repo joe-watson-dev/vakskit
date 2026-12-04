@@ -1,0 +1,1716 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import McpQuickstart from '../components/McpQuickstart.astro';
+
+const features = (await getCollection('features')).sort((a, b) => a.data.order - b.data.order);
+const releases = (await getCollection('releases')).sort((a, b) => b.data.order - a.data.order);
+
+const productLabel = (p: 'both' | 'extension' | 'mcp') =>
+  p === 'both' ? 'mcp + chrome' : p === 'mcp' ? 'mcp server' : 'chrome extension';
+
+const softwareJsonLd = {
+  '@type': 'SoftwareApplication',
+  '@id': 'https://kits.vakaks.com/#software',
+  name: 'VaksKit',
+  alternateName: 'vakskit-mcp',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Chrome, macOS, Windows, Linux',
+  softwareVersion: '0.1.1',
+  url: 'https://kits.vakaks.com/',
+  installUrl: 'https://chromewebstore.google.com/detail/fphobjongiomlfgjljeimgkfggnpdald',
+  downloadUrl: 'https://www.npmjs.com/package/vakskit-mcp',
+  codeRepository: 'https://github.com/joe-watson-dev/vakskit',
+  license: 'https://opensource.org/licenses/MIT',
+  description:
+    'Free local MCP server (vakskit-mcp) cutting AI agent web tokens by 80–95% plus a Chrome side-panel extension for SEO audits, clean Markdown, and fonts.',
+  author: { '@id': 'https://kits.vakaks.com/#organization' },
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+  featureList: [
+    'Free local MCP server (vakskit-mcp) with 80–95% token reduction',
+    '0–100 on-page SEO report with JSON, TypeScript, HTML, and Markdown exports',
+    'Clean Defuddle Page-to-Markdown conversion with YAML frontmatter',
+    'Detection for /llms.txt, /llms-full.txt, /robots.txt, and /sitemap.xml',
+    'Rendered fonts and type scale inspector with copy-ready CSS',
+    'Sandboxed Markdown to standalone HTML converter',
+  ],
+};
+---
+
+<BaseLayout
+  title="VaksKit | Free Local MCP Server & Chrome SEO Toolkit"
+  description="Free local MCP server (vakskit-mcp) that cuts AI agent web tokens by 80-95%, plus a Chrome extension for SEO audits, clean Markdown, and rendered fonts."
+  jsonLd={softwareJsonLd}
+>
+  <div class="shell">
+    <!-- Asymmetric Developer Hero -->
+    <section class="band hero">
+      <div class="hero-grid">
+        <div class="hero-left">
+          <h1 class="hero-title">
+            Read any web page.<br />
+            Ship <span class="hero-highlight">90% fewer tokens.</span>
+          </h1>
+
+          <p class="hero-desc">
+            A local web toolkit built as a free MCP server (<code>vakskit-mcp</code>) and a Chrome extension. Grab clean Markdown, run SEO checks, inspect fonts, and check crawler files without API keys.
+          </p>
+
+          <div class="install-row">
+            <div class="cmd-input">
+              <span class="cmd-prompt" aria-hidden="true">$</span>
+              <code>npx -y vakskit-mcp</code>
+              <button type="button" class="cmd-copy" data-hero-copy="npx -y vakskit-mcp">
+                Copy
+              </button>
+            </div>
+            <a class="btn btn-primary" href="#setup">Connect MCP</a>
+          </div>
+
+          <div class="hero-meta">
+            <div><strong>390+</strong><span class="mono">npm installs</span></div>
+            <div><strong>5</strong><span class="mono">MCP tools</span></div>
+            <div><strong>MV3</strong><span class="mono">Chrome panel</span></div>
+            <div><strong>MIT</strong><span class="mono">100% local</span></div>
+          </div>
+        </div>
+
+        <!-- Live Developer Code Inspector -->
+        <div class="hero-right">
+          <span class="corner-mark cm-tl" aria-hidden="true">+</span>
+          <span class="corner-mark cm-tr" aria-hidden="true">+</span>
+          <span class="corner-mark cm-bl" aria-hidden="true">+</span>
+          <span class="corner-mark cm-br" aria-hidden="true">+</span>
+
+          <div class="inspector" data-inspector>
+            <div class="inspector-scan" aria-hidden="true"></div>
+            <div class="inspector-bar">
+              <div class="inspector-tabs" role="group" aria-label="Inspect VaksKit output format">
+                <button type="button" class="itab is-active" data-itab="outline" aria-pressed="true">
+                  outline.json
+                </button>
+                <button type="button" class="itab" data-itab="markdown" aria-pressed="false">
+                  page.md
+                </button>
+                <button type="button" class="itab" data-itab="seo" aria-pressed="false">
+                  seo.ts
+                </button>
+              </div>
+              <span class="inspector-origin mono">
+                <i class="live-dot" aria-hidden="true"></i>
+                kits.vakaks.com
+              </span>
+            </div>
+
+            <div class="inspector-body">
+              <pre data-ipane="outline"><code><span class="c-muted">// vakskit_page_outline("https://kits.vakaks.com")</span>
+&#123;
+  <span class="c-key">"title"</span>: <span class="c-str">"VaksKit | Free Local MCP Server"</span>,
+  <span class="c-key">"seoScore"</span>: <span class="c-green">100</span>,
+  <span class="c-key">"issues"</span>: &#123; <span class="c-key">"error"</span>: 0, <span class="c-key">"warn"</span>: 0 &#125;,
+  <span class="c-key">"siteFiles"</span>: [<span class="c-str">"/llms.txt"</span>, <span class="c-str">"/robots.txt"</span>, <span class="c-str">"/sitemap.xml"</span>],
+  <span class="c-key">"sections"</span>: [
+    &#123; <span class="c-key">"idx"</span>: 1, <span class="c-key">"heading"</span>: <span class="c-str">"MCP Server"</span>, <span class="c-key">"approxTokens"</span>: 190 &#125;,
+    &#123; <span class="c-key">"idx"</span>: 2, <span class="c-key">"heading"</span>: <span class="c-str">"Capabilities"</span>, <span class="c-key">"approxTokens"</span>: 240 &#125;
+  ]
+&#125;</code></pre>
+
+              <pre data-ipane="markdown" hidden><code><span class="c-muted">---</span>
+<span class="c-key">title:</span> VaksKit | Free Local MCP Server
+<span class="c-key">url:</span> https://kits.vakaks.com/
+<span class="c-key">tokens:</span> 2840 (saved 94.1% vs 48200 raw)
+<span class="c-muted">---</span>
+
+<span class="c-key"># Read any web page. Ship 90% fewer tokens.</span>
+
+Defuddle strips navbars, cookie banners, inline SVGs,
+and image-proxy query strings on your machine before
+a single token reaches your model.</code></pre>
+
+              <pre data-ipane="seo" hidden><code><span class="c-muted">// Exported by VaksKit · framework-agnostic</span>
+<span class="c-key">export const</span> seo = &#123;
+  title: <span class="c-str">"VaksKit | Free Local MCP Server"</span>,
+  canonical: <span class="c-str">"https://kits.vakaks.com/"</span>,
+  jsonLdValid: <span class="c-green">true</span>,
+  headingSkips: 0,
+  missingAlt: 0,
+&#125; <span class="c-key">as const</span>;</code></pre>
+            </div>
+
+            <div class="inspector-foot mono">
+              <div class="foot-stats">
+                <span>raw HTML: 48,200 tok</span>
+                <span class="c-green">output: 214 tok (99.5% saved)</span>
+              </div>
+              <div class="compression-bar" aria-hidden="true">
+                <span class="compression-fill"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two Surfaces, One Shared Engine -->
+    <section class="band two-surfaces" data-stagger>
+      <div class="surface-col">
+        <div class="surface-head mono">
+          <span>01 / mcp server</span>
+          <span class="c-green">390+ npm installs</span>
+        </div>
+        <h2>For AI coding agents</h2>
+        <p>
+          Connect Claude Code, Claude Desktop, Cursor, Gemini CLI, or Antigravity over local <code>stdio</code>. Agents read a ~200-token outline first, then pull only the section they need. Pages stay cached locally for 60 seconds with SSRF protection built in.
+        </p>
+        <div class="surface-links mono">
+          <a href="#setup">Setup instructions →</a>
+          <a
+            href="https://www.npmjs.com/package/vakskit-mcp"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            npm package →
+          </a>
+          <a href="/features/mcp-server">Tool reference →</a>
+        </div>
+      </div>
+
+      <div class="surface-col">
+        <div class="surface-head mono">
+          <span>02 / chrome extension</span>
+          <span>manifest v3</span>
+        </div>
+        <h2>For humans in the browser</h2>
+        <p>
+          Open VaksKit beside any tab to run a 0–100 SEO check, export typed metadata as JSON/TS/HTML, grab Defuddle Markdown, detect <code>/llms.txt</code>, inspect rendered fonts, or convert Markdown to sandboxed HTML.
+        </p>
+        <div class="surface-links mono">
+          <a
+            href="https://chromewebstore.google.com/detail/fphobjongiomlfgjljeimgkfggnpdald"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Add to Chrome →
+          </a>
+          <a href="#extension">Extension overview →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Capabilities Matrix (Sharp Hairline Grid, Zero Puffy Cards) -->
+    <section class="band" data-reveal>
+      <div class="section-bar shell-inner">
+        <span class="chapter-marker" aria-hidden="true"><i></i></span>
+        <span class="bg-num mono" aria-hidden="true">01</span>
+        <div class="section-bar-copy">
+          <h2 class="section-title">What it extracts</h2>
+          <p class="section-lead">
+            Every feature is documented in Markdown with its workflow, output formats, and MCP tool mapping.
+          </p>
+        </div>
+        <a class="mono section-link" href="/features">All features →</a>
+      </div>
+
+      <div class="spec-grid" data-stagger>
+        {features.map((feature, idx) => (
+          <a class="spec-cell" href={`/features/${feature.id}`}>
+            <div class="spec-top mono">
+              <span>0{idx + 1}</span>
+              <span>{productLabel(feature.data.product)}</span>
+            </div>
+            <h3>{feature.data.title}</h3>
+            <p>{feature.data.tagline}</p>
+            <div class="spec-foot mono">
+              <span class={`accent-${feature.data.accent}`}>{feature.data.badge}</span>
+              <span class="spec-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- MCP Setup (2-column split) -->
+    <section class="band setup-band" id="setup" data-reveal>
+      <div class="setup-grid">
+        <div class="setup-copy">
+          <span class="chapter-marker" aria-hidden="true"><i></i></span>
+          <span class="bg-num bg-num-setup mono" aria-hidden="true">02</span>
+          <h2 class="section-title">Works with MCP agents</h2>
+          <p class="section-lead">
+            Set it up with Claude Code, Claude Desktop, Gemini CLI, Cursor, Antigravity, Windsurf, or any stdio MCP client. Needs Node.js 20.19+ or 22.12+, with no API keys or proxy.
+          </p>
+
+          <dl class="spec-dl">
+            <div>
+              <dt class="mono">Cache</dt>
+              <dd>60s in-memory per URL so outline + section fetches make one HTTP call.</dd>
+            </div>
+            <div>
+              <dt class="mono">Security</dt>
+              <dd>Blocks loopback and private IPs by default (<code>VAKSKIT_ALLOW_PRIVATE_URLS=1</code> for localhost).</dd>
+            </div>
+            <div>
+              <dt class="mono">Limits</dt>
+              <dd>15-second fetch timeout and 5 MB max response body.</dd>
+            </div>
+            <div>
+              <dt class="mono">Package</dt>
+              <dd>
+                <a
+                  href="https://www.npmjs.com/package/vakskit-mcp"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  npmjs.com/package/vakskit-mcp
+                </a>
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="setup-tabs-wrap">
+          <span class="corner-mark cm-tl" aria-hidden="true">+</span>
+          <span class="corner-mark cm-tr" aria-hidden="true">+</span>
+          <span class="corner-mark cm-bl" aria-hidden="true">+</span>
+          <span class="corner-mark cm-br" aria-hidden="true">+</span>
+
+          <div class="setup-stage-inner">
+            <McpQuickstart />
+            <div class="tools-strip mono" aria-label="Included MCP tools">
+              <span class="tools-strip-label">5 included tools</span>
+              <div class="tools-strip-list">
+                <code>vakskit_page_outline</code>
+                <code>vakskit_fetch_markdown</code>
+                <code>vakskit_seo_audit</code>
+                <code>vakskit_site_files</code>
+                <code>vakskit_extract_structured</code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chrome Side-Panel Extension Section -->
+    <section class="band ext-band" id="extension" data-reveal>
+      <div class="ext-grid">
+        <div class="ext-copy">
+          <span class="chapter-marker" aria-hidden="true"><i></i></span>
+          <span class="bg-num bg-num-setup mono" aria-hidden="true">03</span>
+          <h2 class="section-title">Chrome extension</h2>
+          <p class="section-lead">
+            Opens right beside any tab in Chrome (Manifest V3). Check SEO health, export metadata as code, copy clean Markdown, spot <code>/llms.txt</code>, inspect rendered fonts, or convert Markdown to HTML right in your browser.
+          </p>
+
+          <dl class="spec-dl">
+            <div>
+              <dt class="mono">Permissions</dt>
+              <dd>Optional site access requested only on your first <strong>Analyze</strong> click.</dd>
+            </div>
+            <div>
+              <dt class="mono">6 screens</dt>
+              <dd>SEO report, Export SEO, Page → Markdown, Fonts &amp; type scale, Crawler files, Markdown → HTML.</dd>
+            </div>
+            <div>
+              <dt class="mono">Install</dt>
+              <dd>One-click install from the Chrome Web Store, or build locally from source with <code>pnpm build</code>.</dd>
+            </div>
+          </dl>
+
+          <div class="ext-actions">
+            <a
+              class="btn btn-primary"
+              href="https://chromewebstore.google.com/detail/fphobjongiomlfgjljeimgkfggnpdald"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Add to Chrome
+            </a>
+            <a class="btn btn-secondary" href="/features/fonts-type-scale">Explore Tools</a>
+          </div>
+        </div>
+
+        <div class="ext-stage">
+          <span class="corner-mark cm-tl" aria-hidden="true">+</span>
+          <span class="corner-mark cm-tr" aria-hidden="true">+</span>
+          <span class="corner-mark cm-bl" aria-hidden="true">+</span>
+          <span class="corner-mark cm-br" aria-hidden="true">+</span>
+
+          <div class="sidepanel-mock" aria-label="VaksKit Chrome side-panel interface preview">
+            <div class="sp-head">
+              <div class="sp-brand">
+                <span class="logo" aria-hidden="true" style="width: 15px; height: 15px;"><i></i><i></i><i></i><i></i></span>
+                <strong>VaksKit</strong>
+              </div>
+              <span class="sp-pill mono">Chrome MV3</span>
+            </div>
+
+            <div class="sp-site">
+              <span class="sp-site-name mono"><i class="live-dot" aria-hidden="true"></i>kits.vakaks.com</span>
+              <span class="sp-score mono">100 / 100</span>
+            </div>
+
+            <div class="sp-tiles">
+              <div class="sp-tile">
+                <span class="mono sp-tile-k">SEO Health</span>
+                <strong>100</strong>
+                <small>0 errors · JSON-LD valid</small>
+              </div>
+              <div class="sp-tile">
+                <span class="mono sp-tile-k">Markdown</span>
+                <strong>2.8 KB</strong>
+                <small>Defuddle + GFM ready</small>
+              </div>
+            </div>
+
+            <div class="sp-rows">
+              <div class="sp-row">
+                <div>
+                  <strong>Export SEO</strong>
+                  <span class="mono">JSON · TypeScript · HTML &lt;head&gt;</span>
+                </div>
+                <span class="sp-chev" aria-hidden="true">›</span>
+              </div>
+              <div class="sp-row">
+                <div>
+                  <strong>Fonts &amp; Type Scale</strong>
+                  <span class="mono">Plus Jakarta Sans · JetBrains Mono</span>
+                </div>
+                <span class="sp-chev" aria-hidden="true">›</span>
+              </div>
+              <div class="sp-row">
+                <div>
+                  <strong>AI &amp; Crawler Files</strong>
+                  <span class="mono">/llms.txt · /robots.txt · /sitemap.xml</span>
+                </div>
+                <span class="sp-chev" aria-hidden="true">›</span>
+              </div>
+              <div class="sp-row">
+                <div>
+                  <strong>Markdown → HTML</strong>
+                  <span class="mono">Sandboxed preview · .html export</span>
+                </div>
+                <span class="sp-chev" aria-hidden="true">›</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Versions & Story (Flat Hairline Changelog directly on canvas) -->
+    <section class="band" data-reveal>
+      <div class="section-bar shell-inner">
+        <span class="chapter-marker" aria-hidden="true"><i></i></span>
+        <span class="bg-num mono" aria-hidden="true">04</span>
+        <div class="section-bar-copy">
+          <h2 class="section-title">Releases &amp; version story</h2>
+          <p class="section-lead">
+            Permanent release notes for every version, including past updates and what we are building next.
+          </p>
+        </div>
+        <a class="mono section-link" href="/releases">Full history →</a>
+      </div>
+
+      <div class="release-list" data-stagger>
+        {releases.map((release) => (
+          <a class="release-row" href={`/releases/${release.id}`}>
+            <div class="release-col-ver mono">
+              <strong>{release.data.version}</strong>
+              <span>{release.data.dateLabel}</span>
+            </div>
+            <div class="release-col-body">
+              <h3>{release.data.title}</h3>
+              <p>{release.data.summary}</p>
+            </div>
+            <span class="release-col-go mono" aria-hidden="true">read →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Closing Band: Bookend Architectural Trust & Ship Stage -->
+    <section class="closing-stage" data-reveal>
+      <span class="corner-mark cm-tl" aria-hidden="true">+</span>
+      <span class="corner-mark cm-tr" aria-hidden="true">+</span>
+      <span class="corner-mark cm-bl" aria-hidden="true">+</span>
+      <span class="corner-mark cm-br" aria-hidden="true">+</span>
+
+      <div class="closing-grid">
+        <div class="closing-copy">
+          <h2 class="section-title">
+            Built to run locally.<br />
+            MIT open source.
+          </h2>
+          <p class="section-lead">
+            Read the source code, check the privacy policy, or drop <code>vakskit-mcp</code> straight into your editor.
+          </p>
+
+          <div class="closing-actions">
+            <a
+              class="btn btn-primary"
+              href="https://github.com/joe-watson-dev/vakskit"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+              </svg>
+              <span>GitHub Repository</span>
+            </a>
+            <a class="btn btn-secondary" href="/privacy">Privacy Policy</a>
+          </div>
+        </div>
+
+        <div class="trust-ledger mono" aria-label="Architecture guarantees">
+          <div class="ledger-row">
+            <span class="ledger-key">network</span>
+            <span class="ledger-val"><i class="ok-dot" aria-hidden="true"></i>direct · 0 proxies</span>
+          </div>
+          <div class="ledger-row">
+            <span class="ledger-key">telemetry</span>
+            <span class="ledger-val"><i class="ok-dot" aria-hidden="true"></i>none · 0 cookies</span>
+          </div>
+          <div class="ledger-row">
+            <span class="ledger-key">api keys</span>
+            <span class="ledger-val"><i class="ok-dot" aria-hidden="true"></i>not required · $0</span>
+          </div>
+          <div class="ledger-row">
+            <span class="ledger-key">license</span>
+            <span class="ledger-val"><i class="ok-dot" aria-hidden="true"></i>MIT · open source</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  /* Hero */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    align-items: stretch;
+  }
+
+  .hero-left {
+    position: relative;
+    padding: clamp(44px, 7vw, 84px) clamp(16px, 4vw, 48px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-right: 1px solid var(--line);
+    min-width: 0;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(
+        85% 60% at 50% 0%,
+        light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.035)),
+        transparent 70%
+      ),
+      linear-gradient(
+        180deg,
+        light-dark(#f6f6fa, #121216) 0%,
+        var(--bg) 72%
+      );
+  }
+  .hero-left::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      light-dark(rgb(17 17 20 / 0.09), rgb(255 255 255 / 0.11)) 50%,
+      transparent 100%
+    );
+    pointer-events: none;
+  }
+
+  .hero-title {
+    font-size: clamp(32px, 3.85vw, 46px);
+    line-height: 1.07;
+    letter-spacing: -0.04em;
+    font-weight: 800;
+    margin: 0 0 18px;
+    color: var(--ink);
+    animation: heroRise 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .hero-highlight {
+    color: var(--accent);
+  }
+
+  .hero-desc {
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--ink-2);
+    margin: 0 0 28px;
+    max-width: 52ch;
+    animation: heroRise 0.55s cubic-bezier(0.16, 1, 0.3, 1) 70ms both;
+  }
+  .hero-desc code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    color: var(--ink);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .install-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    animation: heroRise 0.55s cubic-bezier(0.16, 1, 0.3, 1) 130ms both;
+  }
+
+  .cmd-input {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 42px;
+    padding: 0 6px 0 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line-strong);
+    background: var(--code-bg);
+  }
+  .cmd-prompt {
+    font-family: var(--mono);
+    color: var(--ink-3);
+    font-size: 13px;
+    user-select: none;
+  }
+  .cmd-input code {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .cmd-copy {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: color 0.14s ease, border-color 0.14s ease;
+  }
+  .cmd-copy:hover {
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+
+  .hero-meta {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, auto));
+    gap: 12px 24px;
+    margin-top: 32px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    animation: heroRise 0.55s cubic-bezier(0.16, 1, 0.3, 1) 190ms both;
+  }
+  .hero-meta > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .hero-meta strong {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .hero-meta span {
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+
+  /* Live Inspector Stage with Blueprint Corner Marks & Scan Beam */
+  .hero-right {
+    position: relative;
+    background-color: var(--surface);
+    background-image:
+      radial-gradient(color-mix(in oklab, var(--accent) 14%, transparent) 1px, transparent 1px),
+      radial-gradient(
+        light-dark(rgb(17 17 20 / 0.1), rgb(244 244 246 / 0.08)) 1px,
+        transparent 1px
+      );
+    background-size: 100px 100px, 20px 20px;
+    background-position: 40px 40px, 0 0;
+    padding: clamp(24px, 4vw, 44px) clamp(16px, 4vw, 40px);
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .corner-mark {
+    position: absolute;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1;
+    color: var(--ink-3);
+    user-select: none;
+    pointer-events: none;
+  }
+  .cm-tl { top: 14px; left: 16px; }
+  .cm-tr { top: 14px; right: 16px; }
+  .cm-bl { bottom: 14px; left: 16px; }
+  .cm-br { bottom: 14px; right: 16px; }
+
+  .inspector {
+    position: relative;
+    color-scheme: dark;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    border: 1px solid light-dark(#24242c, var(--line-strong));
+    border-radius: var(--radius);
+    background: #0e0e12;
+    color: #f4f4f6;
+    box-shadow: light-dark(
+      0 22px 48px -22px rgb(15 15 25 / 0.3),
+      0 26px 64px -26px rgb(0 0 0 / 0.8)
+    );
+    overflow: hidden;
+    animation: heroRise 0.65s cubic-bezier(0.16, 1, 0.3, 1) 110ms both;
+  }
+
+  /* Signature VaksKit vermilion scan beam sweeping cleanly along top edge */
+  .inspector-scan {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .inspector-scan::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 38%;
+    background: linear-gradient(90deg, transparent, #ff7a57, transparent);
+    animation: scanSweep 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  @keyframes scanSweep {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(360%); }
+  }
+
+  .live-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4ade80;
+    margin-right: 6px;
+    vertical-align: middle;
+    animation: livePulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes livePulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  .inspector-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-inline: 8px 14px;
+    border-bottom: 1px solid #22222a;
+    background: #141419;
+  }
+
+  .inspector-tabs {
+    display: flex;
+    gap: 2px;
+  }
+
+  .itab {
+    position: relative;
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 11px 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #828290;
+    cursor: pointer;
+    transition: color 0.14s ease;
+  }
+  .itab:hover { color: #f4f4f6; }
+  .itab.is-active { color: #f4f4f6; }
+  .itab.is-active::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    border-block-end: 2px solid #ff7a57;
+  }
+
+  .inspector-origin {
+    font-size: 11.5px;
+    color: #767684;
+  }
+
+  .inspector-body pre {
+    margin: 0;
+    padding: 18px 20px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: #f4f4f6;
+    overflow-x: auto;
+    min-height: 248px;
+    animation: paneIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes paneIn {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .inspector-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 18px 14px;
+    border-top: 1px solid #22222a;
+    background: #141419;
+    font-size: 11.5px;
+    color: #828290;
+  }
+
+  .foot-stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .compression-bar {
+    height: 3px;
+    border-radius: 999px;
+    background: #23232c;
+    overflow: hidden;
+  }
+  .compression-fill {
+    display: block;
+    width: 6%;
+    height: 100%;
+    border-radius: 999px;
+    background: #4ade80;
+    box-shadow: 0 0 10px rgb(74 222 128 / 0.65);
+  }
+
+  .c-muted { color: #787886; }
+  .c-key { color: #ff7a57; }
+  .c-str { color: #2dd4bf; }
+  .c-green { color: #4ade80; }
+
+  /* Two Surfaces */
+  .two-surfaces {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .surface-col {
+    padding: clamp(36px, 5vw, 56px) clamp(20px, 4vw, 48px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .surface-col:first-child {
+    border-right: 1px solid var(--line);
+  }
+
+  .surface-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  .surface-col h2 {
+    margin: 4px 0 0;
+    font-size: 22px;
+    letter-spacing: -0.025em;
+  }
+  .surface-col p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--ink-2);
+    line-height: 1.68;
+  }
+  .surface-col code {
+    font-family: var(--mono);
+    font-size: 0.86em;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--ink);
+  }
+
+  .surface-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 8px;
+    font-size: 13px;
+  }
+  .surface-links a {
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .surface-links a:hover {
+    text-decoration: underline;
+  }
+
+  /* Section Bar: generous top whitespace, subtle neutral wash, vertical marker, masked numeral */
+  .section-bar {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding-top: clamp(136px, 14vw, 180px);
+    padding-bottom: 38px;
+    border-bottom: 1px solid var(--line);
+    background-color: var(--bg);
+    background-image: linear-gradient(
+      180deg,
+      light-dark(#f2f2f7, #14141a) 0%,
+      var(--bg) 100%
+    );
+  }
+  /* Soft architectural dot-cluster at top-center, fading cleanly before the heading */
+  .section-bar::before,
+  .setup-copy::before,
+  .ext-copy::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 92px;
+    background-image: radial-gradient(
+      light-dark(rgb(17 17 20 / 0.14), rgb(244 244 246 / 0.14)) 1px,
+      transparent 1px
+    );
+    background-size: 16px 16px;
+    -webkit-mask-image: radial-gradient(52% 95% at 50% 0%, #000 0%, transparent 100%);
+    mask-image: radial-gradient(52% 95% at 50% 0%, #000 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .section-bar::after,
+  .setup-copy::after,
+  .ext-copy::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 12%,
+      color-mix(in oklab, var(--accent) 55%, transparent) 50%,
+      transparent 88%
+    );
+    transform-origin: center;
+    transform: scaleX(0);
+    transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+  .band.is-visible .section-bar::after,
+  .band.is-visible .setup-copy::after,
+  .band.is-visible .ext-copy::after {
+    transform: scaleX(1);
+  }
+
+  /* Centered top-down architectural stem + small vermilion node above heading */
+  .chapter-marker {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1px;
+    height: 52px;
+    background: linear-gradient(180deg, var(--line-strong) 0%, var(--accent) 100%);
+    transform-origin: top center;
+    pointer-events: none;
+    z-index: 1;
+    transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1) 120ms, opacity 0.6s ease 120ms;
+  }
+  .chapter-marker i {
+    position: absolute;
+    left: 50%;
+    bottom: -3px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    transform: translateX(-50%);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 18%, transparent);
+  }
+  :global(html.js-reveal) .band:not(.is-visible) .chapter-marker {
+    transform: translateX(-50%) scaleY(0);
+    opacity: 0;
+  }
+
+  .section-bar-copy,
+  .section-link {
+    position: relative;
+    z-index: 1;
+  }
+
+  .bg-num {
+    position: absolute;
+    right: clamp(18px, 4vw, 44px);
+    bottom: -16px;
+    font-size: clamp(120px, 15vw, 192px);
+    line-height: 0.82;
+    font-weight: 800;
+    letter-spacing: -0.06em;
+    color: light-dark(rgb(17 17 20 / 0.11), rgb(244 244 246 / 0.11));
+    -webkit-mask-image: linear-gradient(180deg, #000 18%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 18%, transparent 100%);
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+    transition:
+      transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  :global(html.js-reveal) .band:not(.is-visible) .bg-num {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+
+  .bg-num-setup {
+    right: 24px;
+    top: 32px;
+    bottom: auto;
+    font-size: clamp(104px, 12vw, 156px);
+  }
+
+  .section-link {
+    font-size: 13px;
+    text-decoration: none;
+  }
+  .section-link:hover {
+    text-decoration: underline;
+  }
+
+  /* Spec Matrix */
+  .spec-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .spec-cell {
+    padding: 28px clamp(20px, 3vw, 32px);
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: background 0.14s ease;
+  }
+  .spec-cell:nth-child(3n) {
+    border-right: 0;
+  }
+  .spec-cell:nth-last-child(-n + 3) {
+    border-bottom: 0;
+  }
+  .spec-cell:hover {
+    background: var(--surface);
+  }
+  .spec-cell:hover .spec-arrow {
+    transform: translateX(3px);
+    color: var(--accent);
+  }
+
+  .spec-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+
+  .spec-cell h3 {
+    margin: 4px 0 0;
+    font-size: 17.5px;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .spec-cell p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink-2);
+    flex: 1;
+  }
+
+  .spec-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    font-size: 12px;
+  }
+  .spec-arrow {
+    color: var(--ink-3);
+    transition: transform 0.14s ease, color 0.14s ease;
+  }
+
+  .accent-amber { color: var(--amber); }
+  .accent-blue { color: var(--blue); }
+  .accent-teal { color: var(--teal); }
+  .accent-orange { color: var(--orange); }
+  .accent-pink { color: var(--pink); }
+  .accent-violet { color: var(--accent); }
+
+  /* Setup Band */
+  .setup-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: stretch;
+  }
+  .setup-copy {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(136px, 14vw, 176px) clamp(16px, 4vw, 48px) clamp(48px, 6vw, 72px);
+    border-right: 1px solid var(--line);
+    background-color: var(--bg);
+    background-image: linear-gradient(
+      180deg,
+      light-dark(#f2f2f7, #14141a) 0%,
+      var(--bg) 260px
+    );
+    min-width: 0;
+  }
+  .setup-copy > :not(.bg-num):not(.chapter-marker) {
+    position: relative;
+    z-index: 1;
+  }
+  .setup-tabs-wrap {
+    position: relative;
+    padding: clamp(36px, 5vw, 56px) clamp(16px, 4vw, 40px);
+    background-color: var(--surface);
+    background-image:
+      radial-gradient(color-mix(in oklab, var(--accent) 14%, transparent) 1px, transparent 1px),
+      radial-gradient(
+        light-dark(rgb(17 17 20 / 0.09), rgb(244 244 246 / 0.08)) 1px,
+        transparent 1px
+      );
+    background-size: 100px 100px, 20px 20px;
+    background-position: 40px 40px, 0 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .setup-stage-inner {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .tools-strip {
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .tools-strip-label {
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+  .tools-strip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tools-strip-list code {
+    font-size: 11.5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+  }
+
+  .spec-dl {
+    margin: 28px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .spec-dl > div {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13.5px;
+  }
+  .spec-dl dt {
+    color: var(--ink-3);
+    font-size: 12px;
+  }
+  .spec-dl dd {
+    margin: 0;
+    color: var(--ink-2);
+  }
+  .spec-dl code {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink);
+  }
+
+  /* Chrome Extension Section — alternates layout (preview left, copy right on desktop) */
+  .ext-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: stretch;
+  }
+
+  .ext-copy {
+    order: 2;
+    position: relative;
+    overflow: hidden;
+    padding: clamp(136px, 14vw, 176px) clamp(16px, 4vw, 48px) clamp(48px, 6vw, 72px);
+    border-left: 1px solid var(--line);
+    background-color: var(--bg);
+    background-image: linear-gradient(
+      180deg,
+      light-dark(#f2f2f7, #14141a) 0%,
+      var(--bg) 260px
+    );
+    min-width: 0;
+  }
+  .ext-copy > :not(.bg-num):not(.chapter-marker) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .ext-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+  }
+
+  .ext-stage {
+    order: 1;
+    position: relative;
+    background-color: var(--surface);
+    background-image:
+      radial-gradient(color-mix(in oklab, var(--accent) 14%, transparent) 1px, transparent 1px),
+      radial-gradient(
+        light-dark(rgb(17 17 20 / 0.09), rgb(244 244 246 / 0.08)) 1px,
+        transparent 1px
+      );
+    background-size: 100px 100px, 20px 20px;
+    background-position: 40px 40px, 0 0;
+    padding: clamp(32px, 5vw, 56px) clamp(16px, 4vw, 40px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .sidepanel-mock {
+    color-scheme: dark;
+    width: min(390px, 100%);
+    border-radius: 12px;
+    border: 1px solid light-dark(#24242c, var(--line-strong));
+    background: #0e0e12;
+    color: #f4f4f6;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: light-dark(
+      0 22px 48px -22px rgb(15 15 25 / 0.3),
+      0 26px 64px -26px rgb(0 0 0 / 0.8)
+    );
+  }
+
+  .sp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #22222a;
+  }
+  .sp-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .sp-pill {
+    font-size: 11px;
+    color: #9f9fab;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid #262630;
+    background: #141419;
+  }
+
+  .sp-site {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #a1a1aa;
+  }
+  .sp-score {
+    color: #4ade80;
+    font-weight: 600;
+  }
+
+  .sp-tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .sp-tile {
+    padding: 12px;
+    border-radius: 8px;
+    background: #15151b;
+    border: 1px solid #23232c;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .sp-tile-k {
+    font-size: 10.5px;
+    color: #828290;
+  }
+  .sp-tile strong {
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    color: #f4f4f6;
+  }
+  .sp-tile small {
+    font-size: 11px;
+    color: #828290;
+  }
+
+  .sp-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sp-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #15151b;
+    border: 1px solid #22222a;
+  }
+  .sp-row strong {
+    display: block;
+    font-size: 13px;
+    color: #f4f4f6;
+  }
+  .sp-row span {
+    font-size: 11px;
+    color: #828290;
+  }
+  .sp-chev {
+    font-size: 18px;
+    color: #6f6f7c;
+  }
+
+  /* Release List */
+  .release-row {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 24px;
+    padding: 26px clamp(20px, 4vw, 48px);
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.14s ease;
+  }
+  .release-row:last-child {
+    border-bottom: 0;
+  }
+  .release-row:hover {
+    background: var(--surface);
+  }
+  .release-row:hover .release-col-go {
+    color: var(--accent);
+  }
+
+  .release-col-ver {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .release-col-ver strong {
+    font-size: 14.5px;
+    color: var(--ink);
+  }
+
+  .release-col-body h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+  }
+  .release-col-body p {
+    margin: 0;
+    font-size: 14.5px;
+    color: var(--ink-2);
+    max-width: 64ch;
+  }
+  .release-col-go {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  /* Closing Architectural Trust & Ship Stage */
+  .closing-stage {
+    position: relative;
+    padding: clamp(72px, 8vw, 108px) clamp(20px, 4vw, 48px);
+    background-color: var(--surface);
+    background-image:
+      radial-gradient(color-mix(in oklab, var(--accent) 14%, transparent) 1px, transparent 1px),
+      radial-gradient(
+        light-dark(rgb(17 17 20 / 0.09), rgb(244 244 246 / 0.08)) 1px,
+        transparent 1px
+      );
+    background-size: 100px 100px, 20px 20px;
+    background-position: 40px 40px, 0 0;
+  }
+
+  .closing-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(28px, 4vw, 56px);
+    align-items: center;
+  }
+
+  .closing-copy code {
+    font-family: var(--mono);
+    font-size: 0.86em;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--ink);
+  }
+
+  .closing-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+  }
+
+  .trust-ledger {
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  .ledger-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+    font-size: 12.5px;
+  }
+  .ledger-row:last-child {
+    border-bottom: 0;
+  }
+  .ledger-key {
+    color: var(--ink-3);
+  }
+  .ledger-val {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .ok-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 960px) {
+    .hero-grid,
+    .two-surfaces,
+    .setup-grid,
+    .ext-grid,
+    .closing-grid {
+      grid-template-columns: 1fr;
+    }
+    .hero-left,
+    .surface-col:first-child,
+    .setup-copy,
+    .ext-copy {
+      border-right: 0;
+      border-left: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .ext-copy {
+      order: 1;
+    }
+    .ext-stage {
+      order: 2;
+    }
+    .spec-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .spec-cell:nth-child(3n) { border-right: 1px solid var(--line); }
+    .spec-cell:nth-child(2n) { border-right: 0; }
+    .spec-cell:nth-last-child(-n + 3) { border-bottom: 1px solid var(--line); }
+    .spec-cell:nth-last-child(-n + 2) { border-bottom: 0; }
+  }
+
+  @media (max-width: 640px) {
+    .hero-left {
+      padding: 40px 18px 34px;
+      border-top: 2px solid var(--accent);
+    }
+    .hero-title {
+      font-size: 34px;
+      line-height: 1.06;
+    }
+    .install-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .cmd-input {
+      width: 100%;
+      height: 46px;
+      background: color-mix(in oklab, var(--bg) 88%, transparent);
+      backdrop-filter: blur(8px);
+    }
+    .cmd-input code {
+      flex: 1;
+      text-align: left;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .install-row .btn-primary {
+      height: 46px;
+      font-size: 15px;
+      box-shadow: 0 12px 30px -8px color-mix(in oklab, var(--accent) 60%, transparent);
+    }
+    .hero-meta {
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      margin-top: 26px;
+      padding-top: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: color-mix(in oklab, var(--bg) 84%, transparent);
+      backdrop-filter: blur(8px);
+      overflow: hidden;
+    }
+    .hero-meta > div {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+    }
+    .hero-meta > div:nth-child(2n) {
+      border-right: 0;
+    }
+    .hero-meta > div:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
+    .inspector-origin {
+      display: none;
+    }
+
+    /* Generous mobile whitespace instead of extra divider borders */
+    .band {
+      border-bottom: 0;
+    }
+
+    .two-surfaces {
+      padding: 48px 16px 12px;
+      gap: 14px;
+      background: var(--bg);
+    }
+    .surface-col {
+      padding: 22px 18px;
+      border: 1px solid var(--line-strong) !important;
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .chapter-marker {
+      height: 48px;
+    }
+    .bg-num {
+      right: 12px;
+      bottom: -8px;
+      font-size: 112px;
+    }
+    .bg-num-setup {
+      top: 40px;
+      bottom: auto;
+    }
+    .section-bar .section-title {
+      font-size: 28px;
+    }
+
+    .spec-grid {
+      grid-template-columns: 1fr;
+      padding: 4px 16px 12px;
+      gap: 12px;
+    }
+    .spec-cell {
+      padding: 20px 18px;
+      border: 1px solid var(--line) !important;
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .spec-cell:last-child {
+      border-bottom: 1px solid var(--line) !important;
+    }
+
+    .setup-copy,
+    .ext-copy {
+      padding: 120px 18px 28px;
+      border-top: 1px solid var(--line);
+      border-bottom: 0 !important;
+    }
+    .section-bar {
+      padding: 120px 18px 28px;
+      border-top: 1px solid var(--line);
+    }
+    .setup-tabs-wrap {
+      padding: 0 16px 12px;
+      background: var(--bg);
+    }
+    .ext-stage {
+      padding: 28px 16px 36px;
+    }
+
+    .spec-dl > div {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+
+    .release-list {
+      padding: 4px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .release-row {
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding: 20px 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .release-row:last-child {
+      border-bottom: 1px solid var(--line);
+    }
+    .release-col-ver {
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+  }
+</style>
+
+<script>
+  const initHome = () => {
+    for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-hero-copy]')) {
+      if (btn.dataset.bound) continue;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.heroCopy ?? '');
+          const prev = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(() => {
+            btn.textContent = prev;
+          }, 1500);
+        } catch {}
+      });
+    }
+
+    for (const insp of document.querySelectorAll<HTMLElement>('[data-inspector]')) {
+      if (insp.dataset.bound) continue;
+      insp.dataset.bound = '1';
+      const btns = Array.from(insp.querySelectorAll<HTMLButtonElement>('[data-itab]'));
+      const panes = Array.from(insp.querySelectorAll<HTMLElement>('[data-ipane]'));
+      for (const btn of btns) {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.itab;
+          for (const b of btns) {
+            const active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', String(active));
+          }
+          for (const p of panes) {
+            p.hidden = p.dataset.ipane !== target;
+          }
+        });
+      }
+    }
+  };
+
+  document.addEventListener('astro:page-load', initHome);
+</script>

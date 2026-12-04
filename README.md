@@ -199,11 +199,12 @@ React 19 · TypeScript 7 · Vite 8 (Rolldown) · Chrome Manifest V3 · Defuddle 
 
 ## 🌐 Website
 
-`site/` is a small static website (home page and privacy policy) deployed on Vercel, separate from the extension:
+`site/` is an **Astro** static product hub (landing page, Markdown-powered feature guides, version story & changelog, and privacy policy) deployed on Vercel, separate from the extension:
 
-- Vercel project **Root Directory**: `site` (no build step, files are served as they are).
+- Vercel project **Root Directory**: `site` (`framework: "astro"`, `buildCommand: "pnpm build"`, `outputDirectory: "dist"`).
 - `site/vercel.json` only deploys when something inside `site/` changes, so extension commits don't trigger a deploy.
-- The privacy policy lives in `site/privacy/index.html`.
+- Content lives in Markdown collections under `site/src/content/` (`features/`, `releases/`, and `pages/privacy.md`).
+- Run locally with `pnpm site:install && pnpm site:dev`, or build with `pnpm site:build`.
 
 <a id="contributing"></a>
 

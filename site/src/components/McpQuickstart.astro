@@ -1,0 +1,314 @@
+---
+const clients = [
+  {
+    id: 'claude-code',
+    label: 'Claude Code',
+    hint: 'Add globally or per workspace via CLI:',
+    code: `claude mcp add vakskit -- npx -y vakskit-mcp`,
+  },
+  {
+    id: 'claude-desktop',
+    label: 'Claude Desktop',
+    hint: '~/Library/Application Support/Claude/claude_desktop_config.json',
+    code: `{
+  "mcpServers": {
+    "vakskit": {
+      "command": "npx",
+      "args": ["-y", "vakskit-mcp"]
+    }
+  }
+}`,
+  },
+  {
+    id: 'cursor',
+    label: 'Cursor',
+    hint: '.cursor/mcp.json (workspace) or ~/.cursor/mcp.json',
+    code: `{
+  "mcpServers": {
+    "vakskit": {
+      "command": "npx",
+      "args": ["-y", "vakskit-mcp"]
+    }
+  }
+}`,
+  },
+  {
+    id: 'gemini-cli',
+    label: 'Gemini CLI',
+    hint: '~/.gemini/settings.json',
+    code: `{
+  "mcpServers": {
+    "vakskit": {
+      "command": "npx",
+      "args": ["-y", "vakskit-mcp"]
+    }
+  }
+}`,
+  },
+  {
+    id: 'antigravity',
+    label: 'Antigravity',
+    hint: 'Installs MCP server + 2 skills + token-saving rules:',
+    code: `git clone https://github.com/joe-watson-dev/vakskit.git
+cd vakskit
+pnpm mcp:install && pnpm mcp:build
+pnpm plugin:install`,
+  },
+  {
+    id: 'any-mcp',
+    label: 'Any MCP Agent',
+    hint: 'Works with Windsurf, VS Code, Cline, Zed, or any stdio MCP client:',
+    code: `{
+  "mcpServers": {
+    "vakskit": {
+      "command": "npx",
+      "args": ["-y", "vakskit-mcp"]
+    }
+  }
+}`,
+  },
+];
+---
+
+<div class="mcp-tabs" data-mcp-tabs>
+  <div class="tablist-wrap">
+    <div
+      class="tablist"
+      role="tablist"
+      aria-label="MCP client setup instructions"
+      {...({ focusgroup: 'tablist nomemory' } as Record<string, string>)}
+    >
+      {clients.map((client, idx) => (
+        <button
+          type="button"
+          role="tab"
+          id={`tab-${client.id}`}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-tab-target={client.id}
+          {...(idx === 0 ? ({ focusgroupstart: '' } as Record<string, string>) : {})}
+        >
+          {client.label}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="tabpanels">
+    {clients.map((client, idx) => (
+      <div
+        role="tabpanel"
+        aria-labelledby={`tab-${client.id}`}
+        data-panel-id={client.id}
+        hidden={idx === 0 ? undefined : 'until-found'}
+        tabindex={idx === 0 ? 0 : undefined}
+      >
+        <div class="tabpanel-inner">
+          <div class="panel-top">
+            <span class="panel-hint mono">{client.hint}</span>
+            <button
+              type="button"
+              class="copy-btn"
+              data-copy={client.code}
+              aria-label={`Copy ${client.label} setup snippet`}
+            >
+              Copy
+            </button>
+          </div>
+          <pre class="snippet"><code>{client.code}</code></pre>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .mcp-tabs {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--code-bg);
+    overflow: hidden;
+  }
+
+  .tablist-wrap {
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    padding-inline: 12px;
+  }
+
+  .tablist {
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: inline proximity;
+    scroll-padding-inline: 12px;
+  }
+  .tablist::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tablist [role='tab'] {
+    position: relative;
+    flex: none;
+    scroll-snap-align: start;
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 13px 12px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-3);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.14s ease;
+  }
+
+  .tablist [role='tab']:hover {
+    color: var(--ink);
+  }
+
+  .tablist [role='tab'][aria-selected='true'] {
+    color: var(--ink);
+  }
+
+  /* Accessible border indicator on ::after (survives Forced Colors Mode) */
+  .tablist [role='tab'][aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    border-block-end: 2px solid var(--accent);
+  }
+
+  .tabpanels {
+    display: grid;
+    min-width: 0;
+  }
+
+  /* Keep padding/background on .tabpanel-inner so hidden="until-found" never renders an empty strip */
+  .tabpanels > [role='tabpanel'] {
+    grid-area: 1 / 1;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .tabpanel-inner {
+    padding: 18px 20px 20px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .panel-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .panel-hint {
+    font-size: 12px;
+    color: var(--ink-3);
+    word-break: break-all;
+  }
+
+  .copy-btn {
+    appearance: none;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: border-color 0.14s ease, color 0.14s ease;
+  }
+
+  .copy-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .snippet {
+    margin: 0;
+    padding: 0;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.68;
+    color: var(--ink);
+    overflow-x: auto;
+  }
+</style>
+
+<script>
+  const initMcpTabs = () => {
+    if (!Object.hasOwn(HTMLElement.prototype, 'focusGroup')) {
+      import('@microsoft/focusgroup-polyfill')
+        .then(({ polyfill }) => {
+          polyfill(document.body);
+        })
+        .catch(() => {});
+    }
+
+    for (const root of document.querySelectorAll<HTMLElement>('[data-mcp-tabs]')) {
+      if (root.dataset.bound) continue;
+      root.dataset.bound = '1';
+      const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+      const panels = Array.from(root.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+
+      const selectTab = (nextTab: HTMLButtonElement) => {
+        const targetId = nextTab.dataset.tabTarget;
+        for (const tab of tabs) {
+          const active = tab === nextTab;
+          tab.setAttribute('aria-selected', String(active));
+          tab.toggleAttribute('focusgroupstart', active);
+        }
+        for (const panel of panels) {
+          const active = panel.dataset.panelId === targetId;
+          if (active) {
+            panel.removeAttribute('hidden');
+            panel.setAttribute('tabindex', '0');
+          } else {
+            panel.setAttribute('hidden', 'until-found');
+            panel.removeAttribute('tabindex');
+          }
+        }
+        nextTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      };
+
+      for (const tab of tabs) {
+        tab.addEventListener('click', () => selectTab(tab));
+        tab.addEventListener('focus', () => selectTab(tab));
+      }
+
+      for (const panel of panels) {
+        panel.addEventListener('beforematch', () => {
+          const matchingTab = tabs.find((t) => t.dataset.tabTarget === panel.dataset.panelId);
+          if (matchingTab) selectTab(matchingTab);
+        });
+      }
+
+      for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+        btn.addEventListener('click', async () => {
+          const text = btn.dataset.copy ?? '';
+          try {
+            await navigator.clipboard.writeText(text);
+            const prev = btn.textContent;
+            btn.textContent = 'Copied';
+            setTimeout(() => {
+              btn.textContent = prev;
+            }, 1500);
+          } catch {}
+        });
+      }
+    }
+  };
+
+  document.addEventListener('astro:page-load', initMcpTabs);
+</script>

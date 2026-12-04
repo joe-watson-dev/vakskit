@@ -1,0 +1,54 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const entry = await getEntry('pages', 'privacy');
+if (!entry) {
+  throw new Error('Missing src/content/pages/privacy.md');
+}
+const { Content } = await render(entry);
+---
+
+<BaseLayout
+  title="VaksKit Privacy Policy | 100% Local, Zero Tracking"
+  description="Read how VaksKit handles your data: nothing is collected, stored, sold, or sent to any server. Both the Chrome extension and local MCP server run 100% locally."
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Privacy Policy', url: '/privacy' },
+  ]}
+>
+  <article class="shell">
+    <header class="band legal-head page-banner shell-inner">
+      <h1 class="section-title">{entry.data.title}</h1>
+      {entry.data.updated && (
+        <p class="legal-meta mono">Last updated: {entry.data.updated}</p>
+      )}
+    </header>
+
+    <div class="legal-body shell-inner">
+      <div class="prose legal-prose">
+        <Content />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal-head {
+    padding-block: clamp(44px, 6vw, 68px) 32px;
+  }
+
+  .legal-meta {
+    margin: 8px 0 0;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+
+  .legal-body {
+    padding-block: clamp(32px, 5vw, 52px) clamp(56px, 7vw, 88px);
+  }
+
+  .legal-prose {
+    max-width: 72ch;
+  }
+</style>

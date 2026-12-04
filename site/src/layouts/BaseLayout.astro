@@ -1,0 +1,600 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+
+interface BreadcrumbItem {
+  name: string;
+  url: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  breadcrumbs?: BreadcrumbItem[];
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const SITE_URL = 'https://kits.vakaks.com';
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  breadcrumbs,
+  jsonLd,
+} = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, Astro.site ?? SITE_URL).toString();
+const ogImageUrl = `${SITE_URL}/og-image.png`;
+const pathname = Astro.url.pathname;
+const isActive = (prefix: string) =>
+  prefix === '/' ? pathname === '/' : pathname === prefix || pathname.startsWith(`${prefix}/`);
+
+const graphNodes: Record<string, unknown>[] = [
+  {
+    '@type': 'Organization',
+    '@id': `${SITE_URL}/#organization`,
+    name: 'VAKAKS',
+    url: 'https://joedev.vakaks.com/',
+    logo: {
+      '@type': 'ImageObject',
+      url: `${SITE_URL}/icon128.png`,
+      width: 128,
+      height: 128,
+    },
+    sameAs: [
+      'https://github.com/joe-watson-dev/vakskit',
+      'https://www.npmjs.com/package/vakskit-mcp',
+      'https://chromewebstore.google.com/detail/fphobjongiomlfgjljeimgkfggnpdald',
+    ],
+  },
+  {
+    '@type': 'WebSite',
+    '@id': `${SITE_URL}/#website`,
+    name: 'VaksKit',
+    url: SITE_URL,
+    description:
+      'Free local MCP server (vakskit-mcp) and Chrome side-panel extension for SEO audits, clean Markdown, and rendered font inspection.',
+    inLanguage: 'en',
+    publisher: { '@id': `${SITE_URL}/#organization` },
+  },
+  {
+    '@type': 'WebPage',
+    '@id': `${canonicalUrl}#webpage`,
+    url: canonicalUrl,
+    name: title,
+    description,
+    inLanguage: 'en',
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    primaryImageOfPage: {
+      '@type': 'ImageObject',
+      url: ogImageUrl,
+      width: 1200,
+      height: 630,
+    },
+  },
+];
+
+if (breadcrumbs && breadcrumbs.length > 0) {
+  graphNodes.push({
+    '@type': 'BreadcrumbList',
+    '@id': `${canonicalUrl}#breadcrumb`,
+    itemListElement: breadcrumbs.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.name,
+      item: new URL(item.url, SITE_URL).toString(),
+    })),
+  });
+}
+
+if (jsonLd) {
+  if (Array.isArray(jsonLd)) {
+    graphNodes.push(...jsonLd);
+  } else {
+    graphNodes.push(jsonLd);
+  }
+}
+
+const structuredData = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': graphNodes,
+});
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        document.querySelector('meta[name="color-scheme"]').content =
+          localStorage.getItem('color-scheme') ?? 'light dark';
+      } catch {}
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="VAKAKS" />
+    <meta name="theme-color" content="#f2552c" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="VaksKit" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="VaksKit: local MCP server and Chrome SEO toolkit" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content="VaksKit: local MCP server and Chrome SEO toolkit" />
+
+    <ClientRouter />
+    <script is:inline type="application/ld+json" set:html={structuredData} />
+  </head>
+  <body>
+    <canvas class="dev-bg" id="dev-bg" aria-hidden="true" transition:persist="dev-bg"></canvas>
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand-group">
+          <a class="brand" href="/">
+            <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span>VaksKit</span>
+          </a>
+          <a class="brand-ver" href="/releases/v0-1-1">v0.1.1</a>
+        </div>
+
+        <nav class="nav-desktop" aria-label="Primary">
+          <a href="/features" aria-current={isActive('/features') ? 'page' : undefined}>Features</a>
+          <a href="/#setup">MCP</a>
+          <a href="/#extension">Extension</a>
+          <a href="/releases" aria-current={isActive('/releases') ? 'page' : undefined}>Versions</a>
+          <a href="/privacy" aria-current={isActive('/privacy') ? 'page' : undefined}>Privacy</a>
+        </nav>
+
+        <div class="header-actions">
+          <a
+            class="icon-btn"
+            href="https://github.com/joe-watson-dev/vakskit"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="VaksKit on GitHub"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+            </svg>
+          </a>
+
+          <button
+            type="button"
+            class="icon-btn theme-toggle"
+            id="theme-toggle"
+            aria-label="Toggle color scheme"
+          >
+            <span class="when-light" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+            </span>
+            <span class="when-light sr-only">Switch to dark theme</span>
+            <span class="when-dark" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" /><path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" /><path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+              </svg>
+            </span>
+            <span class="when-dark sr-only">Switch to light theme</span>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn mobile-menu-btn"
+            id="mobile-menu-btn"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-drawer"
+          >
+            <span class="menu-bars" aria-hidden="true"><i></i><i></i></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="drawer-backdrop" id="drawer-backdrop" hidden>
+      <div class="mobile-drawer" id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Navigation menu">
+        <div class="drawer-head">
+          <a class="brand" href="/">
+            <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span>VaksKit</span>
+          </a>
+          <button type="button" class="icon-btn" id="drawer-close-btn" aria-label="Close navigation menu">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <nav aria-label="Mobile navigation">
+          <a href="/features" aria-current={isActive('/features') ? 'page' : undefined}>
+            <span>Features</span><span class="mono" aria-hidden="true">/features</span>
+          </a>
+          <a href="/#setup">
+            <span>MCP Setup</span><span class="mono" aria-hidden="true">#setup</span>
+          </a>
+          <a href="/#extension">
+            <span>Chrome Extension</span><span class="mono" aria-hidden="true">#extension</span>
+          </a>
+          <a href="/releases" aria-current={isActive('/releases') ? 'page' : undefined}>
+            <span>Versions</span><span class="mono" aria-hidden="true">/releases</span>
+          </a>
+          <a href="/privacy" aria-current={isActive('/privacy') ? 'page' : undefined}>
+            <span>Privacy</span><span class="mono" aria-hidden="true">/privacy</span>
+          </a>
+        </nav>
+
+        <div class="mobile-drawer-links">
+          <a href="https://www.npmjs.com/package/vakskit-mcp" target="_blank" rel="noopener noreferrer">npm · vakskit-mcp</a>
+          <a href="https://github.com/joe-watson-dev/vakskit" target="_blank" rel="noopener noreferrer">github · repo</a>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-shell">
+        <div class="footer-grid">
+          <div class="footer-cell footer-brand-cell">
+            <a class="brand" href="/">
+              <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span>VaksKit</span>
+            </a>
+            <p class="footer-brand-desc">
+              Local-first MCP server and Chrome side-panel toolkit for SEO audits, Defuddle Markdown, and rendered font inspection.
+            </p>
+          </div>
+
+          <div class="footer-cell">
+            <p class="footer-heading">Toolkit</p>
+            <ul>
+              <li><a href="/features/mcp-server">MCP Server</a></li>
+              <li><a href="/features/seo-audit-export">SEO &amp; Exports</a></li>
+              <li><a href="/features/page-to-markdown">Page to Markdown</a></li>
+              <li><a href="/features/fonts-type-scale">Fonts &amp; Type Scale</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-cell">
+            <p class="footer-heading">Versions</p>
+            <ul>
+              <li><a href="/releases/v0-1-1">v0.1.1 (Latest)</a></li>
+              <li><a href="/releases/v0-1-0">v0.1.0 Story</a></li>
+              <li><a href="/releases/v0-2-0">v0.2.0 Roadmap</a></li>
+              <li><a href="/releases">All Releases</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-cell">
+            <p class="footer-heading">Links</p>
+            <ul>
+              <li><a href="https://chromewebstore.google.com/detail/fphobjongiomlfgjljeimgkfggnpdald" target="_blank" rel="noopener noreferrer">Chrome Web Store</a></li>
+              <li><a href="https://www.npmjs.com/package/vakskit-mcp" target="_blank" rel="noopener noreferrer">vakskit-mcp (npm)</a></li>
+              <li><a href="https://github.com/joe-watson-dev/vakskit" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+              <li><a href="/llms.txt">llms.txt</a></li>
+              <li><a href="/privacy">Privacy Policy</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>kits.vakaks.com · MIT License · 100% Local</span>
+          <span>
+            Built by <a href="https://joedev.vakaks.com/" target="_blank" rel="noopener noreferrer">VAKAKS</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      import Lenis from 'lenis';
+
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Persistent Lenis smooth scroll instance (respects reduced motion & Astro ClientRouter)
+      let lenis: Lenis | null = null;
+      if (!reducedMotion) {
+        lenis = new Lenis({
+          autoRaf: true,
+          lerp: 0.095,
+          smoothWheel: true,
+          anchors: true,
+        });
+      }
+
+      const getSystemScheme = () => (mq.matches ? 'dark' : 'light');
+      const getStoredScheme = () => {
+        try {
+          const val = localStorage.getItem('color-scheme');
+          return val === 'light' || val === 'dark' ? val : null;
+        } catch {
+          return null;
+        }
+      };
+      const applyScheme = (val: string | null) => {
+        const metaEl = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+        if (metaEl) metaEl.content = val ?? 'light dark';
+      };
+
+      // Re-apply stored color-scheme & sync Lenis scroll after ClientRouter DOM swaps
+      document.addEventListener('astro:after-swap', () => {
+        applyScheme(getStoredScheme());
+        if (lenis) {
+          if (window.location.hash) {
+            const target = document.querySelector<HTMLElement>(window.location.hash);
+            if (target) lenis.scrollTo(target, { offset: -64 });
+          } else {
+            lenis.scrollTo(0, { immediate: true });
+          }
+          lenis.resize();
+        }
+      });
+
+      window.addEventListener('storage', (event) => {
+        if (event.key === 'color-scheme') {
+          applyScheme(event.newValue === 'light' || event.newValue === 'dark' ? event.newValue : null);
+        }
+      });
+
+      const initChrome = () => {
+        applyScheme(getStoredScheme());
+
+        const toggle = document.getElementById('theme-toggle');
+        if (toggle && !toggle.dataset.bound) {
+          toggle.dataset.bound = '1';
+          toggle.addEventListener('click', () => {
+            const currentRendered = getStoredScheme() ?? getSystemScheme();
+            const target = currentRendered === 'dark' ? 'light' : 'dark';
+            const nextStored = target === getSystemScheme() ? null : target;
+            try {
+              if (nextStored === null) localStorage.removeItem('color-scheme');
+              else localStorage.setItem('color-scheme', nextStored);
+            } catch {}
+            applyScheme(nextStored);
+          });
+        }
+
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const backdrop = document.getElementById('drawer-backdrop');
+        const closeBtn = document.getElementById('drawer-close-btn');
+        const drawer = document.getElementById('mobile-drawer');
+
+        const setMenuOpen = (open: boolean) => {
+          if (!menuBtn || !backdrop) return;
+          menuBtn.setAttribute('aria-expanded', String(open));
+          backdrop.hidden = !open;
+          document.body.style.overflow = open ? 'hidden' : '';
+          if (open) {
+            lenis?.stop();
+            closeBtn?.focus();
+          } else {
+            lenis?.start();
+          }
+        };
+
+        if (menuBtn && !menuBtn.dataset.bound) {
+          menuBtn.dataset.bound = '1';
+          menuBtn.addEventListener('click', () => {
+            setMenuOpen(menuBtn.getAttribute('aria-expanded') !== 'true');
+          });
+        }
+        if (closeBtn && !closeBtn.dataset.bound) {
+          closeBtn.dataset.bound = '1';
+          closeBtn.addEventListener('click', () => setMenuOpen(false));
+        }
+        if (backdrop && !backdrop.dataset.bound) {
+          backdrop.dataset.bound = '1';
+          backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) setMenuOpen(false);
+          });
+        }
+        if (drawer && !drawer.dataset.bound) {
+          drawer.dataset.bound = '1';
+          drawer.addEventListener('click', (e) => {
+            if ((e.target as HTMLElement).closest('a')) setMenuOpen(false);
+          });
+        }
+
+        // Smooth compositor-only section & staggered child reveals
+        const revealEls = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal], [data-stagger]'));
+        if (revealEls.length > 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('js-reveal');
+          const io = new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-visible');
+                  io.unobserve(entry.target);
+                }
+              }
+            },
+            { rootMargin: '0px 0px -6% 0px', threshold: 0.04 },
+          );
+          for (const el of revealEls) io.observe(el);
+        }
+      };
+
+      document.addEventListener('keydown', (e) => {
+        const backdrop = document.getElementById('drawer-backdrop');
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        if (e.key === 'Escape' && backdrop && !backdrop.hidden) {
+          backdrop.hidden = true;
+          menuBtn?.setAttribute('aria-expanded', 'false');
+          document.body.style.overflow = '';
+          lenis?.start();
+          menuBtn?.focus();
+        }
+      });
+
+      document.addEventListener('astro:page-load', initChrome);
+
+      // Calm, cursor-reactive architectural dot matrix in the outer desktop gutters (never behind text)
+      const canvas = document.getElementById('dev-bg') as HTMLCanvasElement | null;
+      const canAnimateBg =
+        canvas &&
+        !canvas.dataset.started &&
+        window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (canAnimateBg && canvas) {
+        canvas.dataset.started = '1';
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          let width = 0;
+          let height = 0;
+          let dpr = 1;
+          const STEP = 28;
+          const RADIUS = 220;
+
+          const target = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.3, active: false };
+          const current = { x: target.x, y: target.y };
+          let t = 0;
+          let rafId = 0;
+
+          const isDarkNow = () => {
+            const c = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')?.content;
+            if (c === 'dark') return true;
+            if (c === 'light') return false;
+            return mq.matches;
+          };
+
+          const resize = () => {
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          };
+
+          resize();
+          window.addEventListener('resize', resize, { passive: true });
+
+          window.addEventListener(
+            'pointermove',
+            (e) => {
+              target.x = e.clientX;
+              target.y = e.clientY;
+              target.active = true;
+            },
+            { passive: true },
+          );
+
+          window.addEventListener(
+            'pointerleave',
+            () => {
+              target.active = false;
+            },
+            { passive: true },
+          );
+
+          const draw = () => {
+            t += 0.014;
+            current.x += (target.x - current.x) * 0.08;
+            current.y += (target.y - current.y) * 0.08;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const dark = isDarkNow();
+            const accentRgb = dark ? '255, 122, 87' : '242, 85, 44';
+            const inkRgb = dark ? '244, 244, 246' : '17, 17, 20';
+
+            // Only draw in the outer gutters outside the 1140px shell
+            const railLeft = Math.max(0, (width - 1140) / 2);
+            const railRight = width - railLeft;
+            if (railLeft < 16) {
+              rafId = requestAnimationFrame(draw);
+              return;
+            }
+
+            const cols = Math.ceil(width / STEP) + 1;
+            const rows = Math.ceil(height / STEP) + 1;
+
+            for (let c = 0; c <= cols; c++) {
+              const x = c * STEP;
+              if (x > railLeft - 6 && x < railRight + 6) continue;
+
+              for (let r = 0; r <= rows; r++) {
+                const y = r * STEP;
+                const hash = Math.sin(c * 12.9898 + r * 78.233) * 43758.5453;
+                const frac = hash - Math.floor(hash);
+                const wave = 0.5 + 0.5 * Math.sin(t * 1.4 + frac * Math.PI * 2);
+                const dist = target.active ? Math.hypot(x - current.x, y - current.y) : 9999;
+
+                if (dist < RADIUS) {
+                  const ease = (1 - dist / RADIUS) ** 2;
+                  const radius = 1.05 + ease * 1.0;
+                  ctx.fillStyle = `rgba(${accentRgb}, ${(0.09 + ease * 0.28).toFixed(3)})`;
+                  ctx.beginPath();
+                  ctx.arc(x, y, radius, 0, Math.PI * 2);
+                  ctx.fill();
+                } else if (frac > 0.95) {
+                  // Whisper-subtle ambient dots tinted in the primary color
+                  const pulse = wave ** 2;
+                  const radius = 1.0 + pulse * 0.35;
+                  ctx.fillStyle = `rgba(${accentRgb}, ${(0.04 + pulse * 0.14).toFixed(3)})`;
+                  ctx.beginPath();
+                  ctx.arc(x, y, radius, 0, Math.PI * 2);
+                  ctx.fill();
+                } else {
+                  const alpha = (dark ? 0.08 : 0.11) + wave * (dark ? 0.07 : 0.06);
+                  ctx.fillStyle = `rgba(${inkRgb}, ${alpha.toFixed(3)})`;
+                  ctx.beginPath();
+                  ctx.arc(x, y, 1.05, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              }
+            }
+
+            rafId = requestAnimationFrame(draw);
+          };
+
+          const start = () => {
+            if (!rafId) rafId = requestAnimationFrame(draw);
+          };
+          const stop = () => {
+            if (rafId) {
+              cancelAnimationFrame(rafId);
+              rafId = 0;
+            }
+          };
+
+          document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stop();
+            else start();
+          });
+
+          start();
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,177 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const features = (await getCollection('features')).sort((a, b) => a.data.order - b.data.order);
+
+const productLabel = (p: 'both' | 'extension' | 'mcp') =>
+  p === 'both' ? 'mcp + chrome' : p === 'mcp' ? 'mcp server' : 'chrome extension';
+
+const collectionJsonLd = {
+  '@type': 'ItemList',
+  name: 'VaksKit Features',
+  itemListElement: features.map((f, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: f.data.title,
+    url: `https://kits.vakaks.com/features/${f.id}`,
+  })),
+};
+---
+
+<BaseLayout
+  title="Features | VaksKit Local MCP Server & Chrome Toolkit"
+  description="Explore every VaksKit capability: free local MCP server with 80–95% token savings, SEO reports and code exports, clean Markdown, fonts, and AI crawler files."
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Features', url: '/features' },
+  ]}
+  jsonLd={collectionJsonLd}
+>
+  <div class="shell">
+    <header class="band page-head page-banner shell-inner">
+      <h1 class="section-title">Features &amp; capabilities</h1>
+      <p class="section-lead">
+        Every capability is documented in Markdown with its workflow, output formats, and MCP tool mapping.
+      </p>
+    </header>
+
+    <div class="features-index" data-reveal>
+      {features.map((feature, idx) => (
+        <a class="feat-row" href={`/features/${feature.id}`}>
+          <div class="feat-idx mono">
+            <span>0{idx + 1}</span>
+            <span class="feat-surface">{productLabel(feature.data.product)}</span>
+          </div>
+
+          <div class="feat-body">
+            <h2>{feature.data.title}</h2>
+            <p>{feature.data.tagline}</p>
+
+            {feature.data.mcpTools && feature.data.mcpTools.length > 0 && (
+              <div class="feat-tools mono">
+                {feature.data.mcpTools.map((tool) => (
+                  <code>{tool}</code>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div class="feat-right mono">
+            <span>{feature.data.badge}</span>
+            <span class="feat-go" aria-hidden="true">→</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-block: clamp(44px, 6vw, 68px) 36px;
+  }
+
+  .feat-row {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr) 170px;
+    gap: 24px;
+    align-items: start;
+    padding: 32px clamp(20px, 4vw, 48px);
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.14s ease;
+  }
+  .feat-row:last-child {
+    border-bottom: 0;
+  }
+  .feat-row:hover {
+    background: var(--surface);
+  }
+  .feat-row:hover .feat-go {
+    color: var(--accent);
+    transform: translateX(3px);
+  }
+
+  .feat-idx {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .feat-idx span:first-child {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .feat-body h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+  }
+  .feat-body p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--ink-2);
+    max-width: 60ch;
+  }
+
+  .feat-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .feat-tools code {
+    font-size: 11.5px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: var(--ink-2);
+  }
+
+  .feat-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .feat-go {
+    transition: transform 0.14s ease, color 0.14s ease;
+  }
+
+  @media (max-width: 820px) {
+    .features-index {
+      padding: 20px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .feat-row {
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding: 20px 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .feat-row:last-child {
+      border-bottom: 1px solid var(--line);
+    }
+    .feat-idx {
+      flex-direction: row;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .feat-right {
+      justify-content: space-between;
+      padding-top: 8px;
+    }
+  }
+</style>
